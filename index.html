@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>構築者 The Builder — 序章</title>
+  <meta name="claude:search" content="《構築者 The Builder》序章的視覺小說原型：開場標誌演出、紫藍霓虹的遊戲主畫面，接著點擊推進五個場景的劇情（雨夜逃亡、抵達陌生城市、臨時住所、確認剩餘資源、重新開始）。日系科幻風格，有切角對話框、角色立繪、逐字顯示、LOG、AUTO、SKIP 與系統選單。類似 galgame 或 ADV 遊戲。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 共用圖示（以 <use href="#i-xxx"> 引用） -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-tri" viewBox="0 0 24 24"><path d="M3 5h18L12 21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8.5h8L12 15.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+      <symbol id="i-skip" viewBox="0 0 24 24"><path d="M4 6v12l7.5-6zM12.5 6v12l7.5-6z" fill="currentColor"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.2v6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.2" fill="currentColor"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-wave" viewBox="0 0 48 24"><path d="M3 12h0M8 9v6M13 6v12M18 10v4M23 3v18M28 7v10M33 10v4M38 8v8M43 11v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6.5 9.5V20h11V9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M5 4v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7V18.5h17V8.5h-8.5L10 6H3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 12 20 7.5M12 12 4 7.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.5v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 6.5a7.5 7.5 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <!-- 16:9 舞台：所有畫面元素都在這裡，依視窗大小等比縮放 -->
+    <main id="stage" aria-label="構築者 序章">
+
+      <!-- 遊戲圖層（由下而上） -->
+      <div id="layer-bg" class="layer"></div>
+      <div id="layer-chars" class="layer"></div>
+      <canvas id="layer-rain" class="layer" aria-hidden="true"></canvas>
+      <div id="layer-glow" class="layer" aria-hidden="true"></div>
+      <div id="layer-ui" class="layer"></div>
+      <div id="caption" class="caption" aria-live="polite"></div>
+      <div id="scene-label" class="scene-label"></div>
+
+      <!-- 對話框（依 UI 設計稿：切角面板＋名稱欄） -->
+      <section id="dialogue" class="dialogue is-hidden" aria-live="polite">
+        <div class="dlg-frame" aria-hidden="true"><i></i></div>
+        <div id="dlg-name" class="dlg-name" hidden>
+          <span class="dlg-name-icon"><svg><use id="dlg-name-use" href="#i-tri"/></svg></span>
+          <span id="dlg-name-text"></span><span id="dlg-name-chip" class="dlg-chip"></span>
+        </div>
+        <p class="dlg-body">
+          <svg class="dlg-alert" aria-hidden="true"><use href="#i-alert"/></svg>
+          <span class="q q-open">（</span><span id="dlg-text"></span><span class="q q-close">）</span>
+        </p>
+        <svg class="dlg-wave" aria-hidden="true"><use href="#i-wave"/></svg>
+        <svg class="dlg-mark" aria-hidden="true"><use href="#i-tri"/></svg>
+        <svg class="dlg-next" aria-hidden="true"><use href="#i-next"/></svg>
+      </section>
+
+      <!-- 右上快捷列 -->
+      <nav id="quickmenu" class="quickmenu is-hidden" aria-label="遊戲選單">
+        <button type="button" data-act="log" title="對話紀錄（L）"><svg><use href="#i-log"/></svg>LOG</button>
+        <button type="button" data-act="auto" title="自動播放（A）" aria-pressed="false"><svg><use href="#i-play"/></svg>AUTO</button>
+        <button type="button" data-act="skip" title="跳過已讀劇情（S）" aria-pressed="false"><svg><use href="#i-skip"/></svg>SKIP</button>
+        <button type="button" data-act="sysmenu" title="系統選單（Esc）"><svg><use href="#i-menu"/></svg>MENU</button>
+      </nav>
+
+      <!-- 全畫面淡入淡出 -->
+      <div id="layer-fade" class="layer fade is-black"></div>
+
+      <!-- 序章字卡 -->
+      <section id="chapter" class="chapter" hidden aria-live="polite">
+        <svg class="chapter-mark" aria-hidden="true"><use href="#i-tri"/></svg>
+        <p class="chapter-en"></p>
+        <h2 class="chapter-title"></h2>
+        <p class="chapter-sub"></p>
+      </section>
+
+      <div id="toast" class="toast" role="status"></div>
+
+      <!-- 系統選單 -->
+      <section id="sysmenu" class="sysmenu" hidden aria-label="系統選單">
+        <div class="panel sys-panel">
+          <header class="panel-head"><svg><use href="#i-menu"/></svg>系統選單</header>
+          <button type="button" class="sys-item" data-act="resume"><svg><use href="#i-play"/></svg>繼續遊戲</button>
+          <button type="button" class="sys-item" data-act="restart"><svg><use href="#i-restart"/></svg>重新開始序章</button>
+          <button type="button" class="sys-item is-locked" data-act="locked-settings"><svg><use href="#i-gear"/></svg>遊戲設定<svg class="lock"><use href="#i-lock"/></svg></button>
+          <button type="button" class="sys-item" data-act="menu"><svg><use href="#i-home"/></svg>返回主選單</button>
+        </div>
+      </section>
+
+      <!-- LOG 對話紀錄 -->
+      <section id="log" class="log" hidden aria-label="對話紀錄">
+        <div class="panel log-panel">
+          <header class="panel-head">
+            <svg><use href="#i-log"/></svg>LOG<span>對話紀錄</span>
+            <button type="button" data-act="log-close" class="icon-btn" aria-label="關閉"><svg><use href="#i-close"/></svg></button>
+          </header>
+          <ol id="log-list" class="log-list"></ol>
+        </div>
+      </section>
+
+      <!-- 序章結束畫面 -->
+      <section id="end" class="end" hidden>
+        <div class="end-inner">
+          <svg class="end-mark" aria-hidden="true"><use href="#i-tri"/></svg>
+          <h2><span class="end-title"></span><span class="end-title-en"></span></h2>
+          <p class="end-mission"></p>
+          <div class="end-actions">
+            <button type="button" data-act="end-menu" class="btn btn-ghost">回到主選單</button>
+            <button type="button" data-act="learn" class="btn btn-primary">開始學習</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 主選單 -->
+      <section id="title" class="title" hidden>
+        <div class="title-art">
+          <img id="title-img" alt="" draggable="false">
+          <canvas id="title-rain" aria-hidden="true"></canvas>
+          <div class="title-shine" aria-hidden="true"></div>
+          <!-- 沒有主畫面圖時顯示的程式繪製標題 -->
+          <div class="title-logo">
+            <h1><span class="title-main">構築者</span><span class="title-en">THE BUILDER</span></h1>
+          </div>
+          <div id="title-menu" class="title-menu"></div>
+        </div>
+        <p class="title-status"></p>
+        <!-- 開場標誌演出 -->
+        <div id="intro" class="intro" hidden>
+          <svg class="intro-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="m1" d="M3 5h18L12 21z"/><path class="m2" d="M8 8.5h8L12 15.5z"/>
+          </svg>
+          <p class="intro-brand"></p>
+          <p class="intro-skip">點擊以略過</p>
+        </div>
+      </section>
+
+      <!-- 離開遊戲 -->
+      <section id="farewell" class="farewell" hidden>
+        <p>感謝遊玩</p>
+        <small>點擊任意處回到主選單</small>
+      </section>
+
+      <!-- 載入進度：章節紀錄 -->
+      <section id="records" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="records-title">
+        <div class="panel rec-panel">
+          <header class="panel-head"><svg><use href="#i-folder"/></svg><span id="records-title"></span>
+            <button type="button" data-act="records-close" class="icon-btn" aria-label="關閉"><svg><use href="#i-close"/></svg></button>
+          </header>
+          <div class="rec-chapters"></div>
+        </div>
+      </section>
+
+      <!-- 開始教學前的準備確認 -->
+      <div id="prep" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="prep-title">
+        <div class="panel modal-card prep-card">
+          <header class="panel-head is-cyan"><svg><use href="#i-alert"/></svg><span id="prep-title"></span>
+            <button type="button" data-act="prep-cancel" class="icon-btn" aria-label="關閉"><svg><use href="#i-close"/></svg></button>
+          </header>
+          <p id="prep-text"></p>
+          <a id="prep-link" class="prep-link" target="_blank" rel="noopener"><svg><use href="#i-folder"/></svg><span></span></a>
+          <label class="prep-check">
+            <input type="checkbox" id="prep-checkbox">
+            <span class="prep-box" aria-hidden="true"></span>
+            <span id="prep-check-text"></span>
+          </label>
+          <p id="prep-note" class="prep-note"></p>
+          <div class="modal-actions">
+            <button type="button" data-act="prep-cancel" class="btn btn-ghost" id="prep-cancel"></button>
+            <button type="button" data-act="prep-ok" class="btn btn-primary" id="prep-ok" disabled></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 系統提示視窗 -->
+      <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-text">
+        <div class="panel modal-card">
+          <header class="panel-head is-cyan"><svg><use href="#i-alert"/></svg><span id="modal-title">系統提示</span>
+            <button type="button" id="modal-x" class="icon-btn" aria-label="關閉"><svg><use href="#i-close"/></svg></button>
+          </header>
+          <p id="modal-text"></p>
+          <div class="modal-actions">
+            <button type="button" id="modal-cancel" class="btn btn-ghost">取消</button>
+            <button type="button" id="modal-ok" class="btn btn-primary">確定</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 載入中 -->
+      <div id="boot" class="boot">載入中…</div>
+    </main>
+  </div>
+
+  <!-- 資料（劇情與素材清單） -->
+  <script src="js/data/assets.js"></script>
+  <script src="js/data/story.js"></script>
+  <script src="js/data/mission_workspace.js"></script>
+  <!-- 引擎 -->
+  <script src="js/engine/loader.js"></script>
+  <script src="js/engine/rain.js"></script>
+  <script src="js/engine/view.js"></script>
+  <script src="js/engine/engine.js"></script>
+  <script src="js/engine/records.js"></script>
+  <!-- 啟動與操作綁定 -->
+  <script src="js/main.js"></script>
+</body>
+</html>

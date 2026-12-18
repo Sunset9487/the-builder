@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>構築者 The Builder — 第一個任務：認識 Blender 工作區</title>
+  <link rel="stylesheet" href="css/mission.css">
+</head>
+<body>
+  <!-- 練習環境：簡化版 Blender（FakeBlender）＋視覺小說導覽（MissionGuide） -->
+  <div id="app">
+    <div id="mstage">
+      <div id="fb"></div>
+    </div>
+  </div>
+
+  <script src="js/data/mission_workspace.js"></script>
+  <script src="js/engine/records.js"></script>
+  <script src="js/mission/mini3d.js"></script>
+  <script src="js/mission/meshops.js"></script>
+  <script src="js/mission/icons.js"></script>
+  <script src="js/mission/viewport.js"></script>
+  <script src="js/mission/blender.js"></script>
+  <script src="js/mission/meshtools.js"></script>
+  <script src="js/mission/guide.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const data = window.MISSION_WORKSPACE;
+      const stage = document.getElementById('mstage');
+      const fb = new window.FakeBlender(document.getElementById('fb'), data.ui);
+      const guide = new window.MissionGuide(stage, fb, data, 'assets/characters/');
+      // 網址加上 #unit=2 可直接從某單元開始（開發測試用）
+      const m = /unit=(\d)/.exec(location.hash);
+      guide.startUnit(m ? Math.max(0, Math.min(data.units.length - 1, +m[1] - 1)) : guide.loadUnit());
+      window.__mission = { fb, guide };
+    })();
+  </script>
+</body>
+</html>
