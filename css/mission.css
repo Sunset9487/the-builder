@@ -177,8 +177,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 .fb-props { display: grid; grid-template-columns: 1.7cqw 1fr; }
 .fb-proptabs { display: flex; flex-direction: column; gap: .2cqw; padding: .4cqw .2cqw; background: #262626; color: #bbb; }
-.fb-proptabs span { display: grid; place-items: center; height: 1.4cqw; border-radius: .25cqw; }
-.fb-proptabs span.is-on { background: #4a4a4a; color: #f0a030; }
+.fb-proptabs button { display: grid; place-items: center; height: 1.4cqw; border-radius: .25cqw; }
+.fb-proptabs button:hover { color: #fff; }
+.fb-proptabs button.is-on { background: #4a4a4a; color: #f0a030; }
 .fb-propbody { padding: .4cqw .5cqw; overflow: hidden; }
 .fb-props.is-empty .fb-propbody { visibility: hidden; }
 .fb-pname { display: flex; align-items: center; gap: .4cqw; height: 1.5cqw; color: #ddd; }
@@ -430,3 +431,60 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* 設定面板中只供查看的欄位 */
 .fb-oprow.is-info span { display: flex; align-items: center; padding: 0 .5cqw; background: #2f2f2f; color: #aaa; }
+
+/* ---------- 屬性編輯器：修改器與材質分頁 ---------- */
+.fb-propbody[hidden], .fb-pbody[hidden] { display: none; }
+.fb-pbody { padding: .4cqw .5cqw .8cqw; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #555 transparent; }
+.fb-props.is-empty .fb-pbody { visibility: hidden; }
+.fb-pbody .fb-pname { margin-bottom: .2cqw; }
+.fb-addmod { display: block; width: 100%; height: 1.6cqw; margin-bottom: .5cqw; border-radius: .25cqw; background: var(--b-field); text-align: center; color: #fff; }
+.fb-addmod:hover, .fb-assign button:hover, .fb-slots span button:hover { background: #656565; }
+.fb-mod { margin-bottom: .4cqw; border-radius: .3cqw; background: #3f3f3f; }
+.fb-mod header { display: flex; align-items: center; gap: .25cqw; height: 1.6cqw; padding: 0 .3cqw; }
+.fb-mod header b { flex: 1; font-weight: 400; color: #eee; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-mod header button { display: grid; place-items: center; width: 1.3cqw; height: 1.25cqw; border-radius: .2cqw; color: #bbb; }
+.fb-mod header button:hover { background: #555; color: #fff; }
+.fb-mod header button.is-on { color: #9cc3ff; }
+.fb-mod.is-off header b { color: #888; }
+.fb-mod > div { padding: .3cqw .4cqw .5cqw; background: #353535; border-radius: 0 0 .3cqw .3cqw; }
+.fb-mrow { display: grid; grid-template-columns: 6.4cqw minmax(0, 1fr); align-items: center; gap: .4cqw; min-height: 1.45cqw; margin-bottom: 2px; }
+.fb-mrow label { text-align: right; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-msub { display: flex; align-items: center; gap: .3cqw; height: 1.5cqw; color: #ddd; }
+.fb-num { display: grid; grid-template-columns: 1.2cqw minmax(0, 1fr) 1.2cqw; height: 1.4cqw; border-radius: .2cqw; overflow: hidden; background: var(--b-field); }
+.fb-num button:hover { background: #6b6b6b; }
+.fb-num input, .fb-matname { width: 100%; min-width: 0; border: 0; background: none; color: #fff; font: inherit; text-align: center; outline: none; }
+.fb-num input:focus, .fb-matname:focus { background: #1d1d1d; box-shadow: inset 0 0 0 1px var(--b-blue); }
+.fb-matname { text-align: left; }
+.fb-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; height: 1.4cqw; border-radius: .2cqw; overflow: hidden; }
+.fb-seg button { background: var(--b-field); text-align: center; }
+.fb-seg button.is-on { background: var(--b-blue); color: #fff; }
+.fb-chk { display: flex; align-items: center; gap: .4cqw; }
+.fb-chk i { display: grid; place-items: center; width: 1cqw; height: 1cqw; border-radius: .2cqw; background: var(--b-field); }
+.fb-chk.is-on i { background: var(--b-blue); color: #fff; }
+.fb-chk .fb-ic { width: .8cqw; height: .8cqw; }
+.fb-menu.is-left { min-width: 11cqw; }
+.fb-menu.is-left .fb-sub { left: auto; right: 100%; }
+.fb-slots { display: grid; grid-template-columns: minmax(0, 1fr) 1.5cqw; gap: .3cqw; margin-bottom: .5cqw; }
+.fb-slots > div { height: 4.6cqw; overflow-y: auto; border-radius: .25cqw; background: var(--b-field-d); }
+.fb-slots > div button { display: flex; align-items: center; gap: .4cqw; width: 100%; height: 1.5cqw; padding: 0 .4cqw; text-align: left; }
+.fb-slots > div button.is-on { background: var(--b-blue); color: #fff; }
+.fb-slots > div i { width: .9cqw; height: .9cqw; border-radius: 50%; }
+.fb-slots > span { display: grid; gap: 2px; align-content: start; }
+.fb-slots > span button { height: 1.4cqw; border-radius: .2cqw; background: var(--b-field); text-align: center; }
+.fb-assign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-bottom: .4cqw; }
+.fb-assign button { height: 1.5cqw; border-radius: .2cqw; background: var(--b-field); text-align: center; }
+.fb-color { width: 100%; height: 1.4cqw; border-radius: .2cqw; border: 1px solid #222; }
+.fb-slide { position: relative; height: 1.4cqw; border-radius: .2cqw; overflow: hidden; background: linear-gradient(var(--b-blue) 0 0) 0 / calc(var(--p) * 100%) 100% no-repeat var(--b-field); }
+.fb-slide input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.fb-slide em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; color: #fff; pointer-events: none; }
+.fb-slide:focus-within { outline: 1px solid var(--cyan); }
+.fb-picker { display: grid; grid-template-columns: 9cqw 1.1cqw; gap: .6cqw; padding: .7cqw; min-width: 0; }
+.fb-wheel { position: relative; height: 9cqw; border-radius: 50%; cursor: crosshair; touch-action: none;
+  background: radial-gradient(closest-side, #fff, transparent), conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.fb-wheel u { position: absolute; inset: 0; border-radius: 50%; background: #000; opacity: var(--v); pointer-events: none; }
+.fb-wheel i { position: absolute; width: .8cqw; height: .8cqw; margin: -.4cqw; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #000; pointer-events: none; }
+.fb-value { position: relative; border-radius: .2cqw; background: linear-gradient(var(--c), #000); cursor: ns-resize; touch-action: none; }
+.fb-value i { position: absolute; left: -2px; right: -2px; height: 3px; margin-top: -1px; background: #fff; box-shadow: 0 0 0 1px #000; pointer-events: none; }
+.fb-picker label { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: .5cqw; align-items: center; color: #ccc; }
+.fb-picker input { min-width: 0; height: 1.4cqw; border: 0; border-radius: .2cqw; background: var(--b-field); color: #fff; font: inherit; text-align: center; }
+.mg-units button[hidden] { display: none; }

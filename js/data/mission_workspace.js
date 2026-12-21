@@ -13,6 +13,7 @@
  *   setup  執行前重設練習場景：'fresh'（全部）| 'scene'（物件與視角）| 'propTarget'（擺道具）
  *          | 'shelf'（空場景，新增的模型會收到後排）| 'empty'（沒有模型）
  *          | 'edit'（方塊在編輯模式、選取頂面，單元 5 用）
+ *          | 'half' 'step' 'openbox' 'block' 'order' 'ball' 'chest'（第二、三章，見 panels.js 的 SCENES）
  *   action 'deselect'：先取消所有選取（讓玩家自己點選）| 'farView'：把畫面拉得很遠 | 'paint'：幫方塊加上有顏色的材質
  *   shelve 'last'：把剛新增的模型收到後排，並標上名稱 | 'all'：補齊六種模型
  *          台詞中的 {info} 會換成該模型的用途（見 primInfo）
@@ -25,11 +26,13 @@
  *            optional：選做的模型；必做項目完成後，可以按「繼續」跳過剩下的
  *            quiz：選擇題的選項，answer 為正確選項（從 0 起算），hint 為答錯時的提示
  *   單元的 allowModel：true 時才能使用擠出、內嵌、環切、倒角
+ *   tab    先打開屬性編輯器的分頁：'wrench'（修改器）| 'material2'（材質）
+ *   shade  先切換檢視模式：'solid' | 'material' | 'rendered'
+ *   單元的 allowMod / allowMat：true 時才能使用修改器／材質
  *   單元的 allowAdd：true 時才能新增與刪除物件，避免其他單元誤刪方塊而卡住
  * ===================================================================== */
 window.MISSION_WORKSPACE = {
   id: 'blender-workspace',
-  title: '第一個任務：認識 Blender 工作區',
   saveKey: 'builder.mission.workspace.v1',
   backUrl: 'index.html#records',
   textSpeed: 26,
@@ -48,6 +51,13 @@ window.MISSION_WORKSPACE = {
     cone: '這是〔圓錐〕，適合做交通錐、樹。',
     torus: '這是〔圓環〕，適合做輪胎、把手。'
   },
+
+  /* 章節：units 為包含的單元 [第一個, 最後一個]，從 0 起算（主選單與任務頁共用） */
+  chapters: [
+    { no: '第一章', title: '認識 Blender 工作區', units: [0, 4] },
+    { no: '第二章', title: '修改器', units: [5, 7] },
+    { no: '第三章', title: '材質', units: [8, 9] }
+  ],
 
   units: [
     /* ------------------------------------------------------------- */
@@ -470,14 +480,221 @@ window.MISSION_WORKSPACE = {
         { who: 'system', say: '四個工具都學會了。〔擠出〕長出結構，〔內嵌〕做出邊框，〔環切〕增加分段，〔倒角〕修飾邊緣。多數道具都能用它們完成。' },
         { who: 'protagonist', style: 'monologue', pose: 'terminal', say: '有了這些，應該可以開始做自己的作品了。' }
       ]
+    },
+
+    /* ================= 第二章：修改器 ================= */
+    {
+      no: '06', title: '鏡像與陣列', sub: 'Mirror｜Array', allowMod: true,
+      steps: [
+        { setup: 'half', who: 'system', say: '歡迎來到第二章。這次要認識〔修改器 Modifier〕：不直接改動模型，而是幫模型套上一層「效果」，隨時可以調整或拿掉。' },
+        { who: 'protagonist', pose: 'thinking', say: '這個機器人……怎麼只有一半？' },
+        { who: 'system', say: '故意的。左右對稱的東西，只要做一半，另一半交給修改器。' },
+        {
+          who: 'system', spot: 'modtab',
+          say: '修改器在右下方的屬性編輯器。點選左側的〔扳手〕圖示。',
+          task: { title: '打開修改器分頁', hint: '屬性編輯器左側有一排圖示，扳手就是修改器。', items: [{ label: '點選扳手分頁', event: 'proptab', where: { name: 'wrench' } }] }
+        },
+        {
+          who: 'system', spot: 'modbody',
+          say: '按 [Add Modifier]，選擇 Generate（生成）裡的 Mirror（鏡像）。',
+          task: { title: '加上鏡像', hint: 'Add Modifier → Generate → Mirror。名稱照英文字母排列，選單有附中文。', items: [{ label: '新增 Mirror 修改器', event: 'mod.add', where: { type: 'mirror' } }] }
+        },
+        { who: 'protagonist', pose: 'normal', say: '另一半自己長出來了！' },
+        { who: 'system', spot: 'modbody', say: 'Axis 是鏡像的方向，目前是 X（左右）。鏡像的中心是物件的〔原點〕，也就是橘色小點。模型要沿著原點做一半，兩邊才接得起來。' },
+        {
+          who: 'system',
+          say: '按 [Tab] 進入編輯模式，手臂末端的面已經選好了。按 [G] 再按 [X]，把手臂拉長或縮短。',
+          task: { title: '只改一邊', hint: '先按 Tab，再依序按 G、X，移動滑鼠後按左鍵。面沒有選到時，按 3 再點選手臂的末端。', items: [{ label: '進入 Edit Mode', event: 'mode', where: { mode: 'edit' } }, { label: '用 G 移動手臂', event: 'transform.confirm', where: { type: 'G', mode: 'edit' } }] }
+        },
+        { who: 'system', say: '兩隻手臂會同時改變。另一半沒有點可以選，因為它是修改器算出來的，不是真的網格。' },
+
+        { setup: 'step', who: 'system', say: '接著是〔陣列 Array〕，把模型重複排列。樓梯、柵欄、磚牆、輪胎紋都用得到。這裡有一階樓梯，我們把它變成一整座。' },
+        {
+          who: 'system', spot: 'modbody',
+          say: '一樣從 [Add Modifier] 的 Generate，加入 Array（陣列）。',
+          task: { title: '加上陣列', hint: 'Generate 選單的第一個就是 Array。下面的 Array (Legacy) 是舊版，這裡不用。', items: [{ label: '新增 Array 修改器', event: 'mod.add', where: { type: 'array' } }] }
+        },
+        { who: 'system', spot: 'modbody', say: 'Count 是數量，Offset 是每一個的間隔。Relative 表示以〔模型本身的大小〕為單位：X 填 1，就是往 X 方向移動一個模型的寬度。' },
+        {
+          who: 'system',
+          say: '樓梯要往〔後方〕和〔上方〕走。把 Offset 改成 X 為 0、Y 為 1、Z 為 1，再把 Count 增加到 6 以上。',
+          task: { title: '做出樓梯', hint: '點一下數字就能直接輸入，按 Enter 確定；也可以按左右的箭頭。', items: [{ label: 'Offset：X 0、Y 1、Z 1', state: 'stairDir' }, { label: 'Count 達到 6 以上', state: 'count6' }] }
+        },
+        { who: 'protagonist', pose: 'normal', say: '改一個數字，樓梯就變長了。要是用複製的，得一階一階擺。' },
+        { who: 'system', say: '這就是修改器的好處：〔非破壞性〕。數字隨時能改，原本的模型一直保持簡單。' }
+      ]
+    },
+
+    /* ------------------------------------------------------------------ */
+    {
+      no: '07', title: '厚度、平滑與倒角', sub: 'Solidify｜Subdivision Surface｜Bevel', allowMod: true,
+      steps: [
+        { setup: 'openbox', who: 'system', say: '這個盒子只有外皮，像紙一樣沒有厚度。放進遊戲或 3D 列印都會出問題，要用〔實體化 Solidify〕加上厚度。' },
+        {
+          who: 'system', spot: 'modbody', tab: 'wrench',
+          say: '在 [Add Modifier] 的 Generate 加入 Solidify，再把 Thickness（厚度）調到 0.15 以上。',
+          task: { title: '加上厚度', hint: '預設厚度只有 0.01 m，幾乎看不出來。按 Thickness 右邊的箭頭，或直接輸入 0.2。', items: [{ label: '新增 Solidify 修改器', event: 'mod.add', where: { type: 'solidify' } }, { label: 'Thickness 達到 0.15', state: 'thick' }] }
+        },
+        { who: 'system', say: '杯子、盒子、窗框、衣服，都可以先做一層薄面，再用 Solidify 給它厚度。' },
+
+        { setup: 'block', who: 'system', say: '第二個是〔細分曲面 Subdivision Surface〕。它把每個面切得更細，同時讓形狀變圓滑。角色、布料、有機造型都靠它。' },
+        {
+          who: 'system', spot: 'modbody', tab: 'wrench',
+          say: '加入 Subdivision Surface，把 Levels Viewport 從 1 調到 2 以上。',
+          task: { title: '讓方塊變圓', hint: 'Generate 選單中的 Subdivision Surface。Levels 每加 1，面數就變成 4 倍。', items: [{ label: '新增 Subdivision Surface', event: 'mod.add', where: { type: 'subsurf' } }, { label: 'Levels Viewport 達到 2', state: 'level2' }] }
+        },
+        { who: 'protagonist', pose: 'thinking', say: '方塊變成球了……可是表面還是一格一格的。' },
+        { who: 'system', say: '那是因為每個面都用平的方式打光。在真正的 Blender 中，回到物件模式按滑鼠右鍵，選 Shade Smooth，看起來就會平滑。Levels 不要調太高，面數會暴增，電腦會變慢。' },
+
+        { setup: 'block', who: 'system', say: '第三個是〔倒角 Bevel〕。效果和單元 5 的 [Ctrl]+[B] 相同，但做成修改器後，寬度與段數隨時能改。' },
+        {
+          who: 'system', spot: 'modbody', tab: 'wrench',
+          say: '加入 Bevel，把 Segments（段數）調到 3 以上，讓邊緣變圓。',
+          task: { title: '一次倒角所有的邊', hint: 'Amount 是倒角寬度，Segments 是分成幾段。', items: [{ label: '新增 Bevel 修改器', event: 'mod.add', where: { type: 'bevel' } }, { label: 'Segments 達到 3', state: 'seg3' }] }
+        },
+        { who: 'system', spot: 'modbody', say: 'Limit Angle 是 30°，表示只有轉角夠明顯的邊才會倒角。平坦的地方不會多出沒用的面。' },
+        { who: 'protagonist', style: 'monologue', pose: 'normal', say: '厚度、平滑、圓角……都不用自己動手拉。' }
+      ]
+    },
+
+    /* ------------------------------------------------------------------ */
+    {
+      no: '08', title: '順序與套用', sub: '堆疊順序｜Apply｜收納盒', allowMod: true,
+      steps: [
+        { setup: 'order', who: 'system', say: '同一個模型可以加很多修改器。它們〔由上往下〕依序計算，所以順序不同，結果就不同。' },
+        { who: 'system', spot: 'modbody', tab: 'wrench', say: '這個方塊已經有兩個修改器：先細分成球，再倒角。因為細分後已經沒有明顯的轉角，倒角幾乎沒有作用。' },
+        {
+          who: 'system', spot: 'modbody',
+          say: '把 Bevel 移到最上面試試：點 Bevel 標題右邊的箭頭，選擇 Move to First。',
+          task: { title: '調整順序', hint: '每個修改器的標題列有三顆按鈕：眼睛、箭頭、叉號。按箭頭打開選單。真正的 Blender 也可以拖曳標題右側的點點。', items: [{ label: '把 Bevel 移到 Subdivision 上面', state: 'bevelFirst' }] }
+        },
+        { who: 'protagonist', pose: 'normal', say: '變成圓角方塊了！一樣的兩個修改器，結果差這麼多。' },
+        {
+          who: 'system', spot: 'modbody',
+          say: '標題列的〔眼睛〕可以暫時關掉修改器。關掉再打開，比較看看差別。',
+          task: { title: '開關修改器', hint: '按標題列的眼睛圖示。', items: [{ label: '關閉一個修改器', event: 'mod.show', where: { on: false } }, { label: '重新打開', event: 'mod.show', where: { on: true }, needs: 0 }] }
+        },
+        { who: 'system', say: '確定不再修改時，可以〔套用 Apply〕，把結果變成真正的網格。套用後就能編輯每一個點，但不能再調整數值。' },
+        {
+          who: 'system', spot: 'modbody',
+          say: '從最上面的 Bevel 開始，打開箭頭選單，選擇 Apply。',
+          task: { title: '套用修改器', hint: '滑鼠停在修改器面板上按 Ctrl+A 也可以。套用要在物件模式進行。', items: [{ label: '套用 Bevel', event: 'mod.apply', where: { type: 'bevel' } }] }
+        },
+        {
+          who: 'system',
+          say: '按 [Tab] 進入編輯模式，看看多了哪些點和線。',
+          task: { title: '檢查網格', items: [{ label: '進入 Edit Mode', state: 'editMode' }] }
+        },
+        { who: 'system', say: '倒角的邊已經變成真的面了。建議先〔存檔〕再套用，套用之後想反悔，只能靠 [Ctrl]+[Z]。' },
+
+        { setup: 'openbox', who: 'system', say: '最後做一個完整的〔收納盒〕。在單元 5，我們用內嵌和擠出慢慢挖；這次只用修改器。' },
+        {
+          who: 'system', tab: 'wrench',
+          say: '依序加入 Solidify 和 Bevel。厚度至少 0.1，倒角的寬度自己決定。',
+          task: { title: '收納盒', hint: 'Solidify 要在 Bevel 上面。先有厚度，盒口的邊才能倒角。順序錯了就用 Move to First 調整。', items: [{ label: 'Solidify，厚度 0.1 以上', state: 'boxThick' }, { label: 'Bevel 排在 Solidify 下面', state: 'boxBevel' }] }
+        },
+        { who: 'protagonist', pose: 'normal', say: '兩個修改器就做完了，而且想改厚度隨時都能改。' },
+        { who: 'system', say: '第二章完成。Mirror 做對稱，Array 做重複，Solidify 給厚度，Subdivision 變平滑，Bevel 修邊緣。常見的模型，多半是這幾個的組合。' },
+        { who: 'protagonist', style: 'monologue', pose: 'terminal', say: '形狀有了……可是全部都是灰色的。' }
+      ]
+    },
+
+    /* ================= 第三章：材質 ================= */
+    {
+      no: '09', title: '第一個材質', sub: 'Base Color｜Metallic｜Roughness｜Emission', allowMat: true,
+      steps: [
+        { setup: 'ball', who: 'system', say: '第三章：〔材質 Material〕。形狀決定它是什麼，材質決定它看起來像什麼。同一顆球，可以是塑膠、金屬，也可以是燈泡。' },
+        {
+          who: 'system', spot: 'shading',
+          say: '實體檢視看不到材質。先切換到第三顆〔材質預覽 Material Preview〕。',
+          task: { title: '切換檢視模式', hint: '右上角四顆圓形按鈕的第三顆；也可以按 Z，再選 Material Preview。', items: [{ label: '切換到 Material Preview', event: 'shading', where: { mode: 'material' } }] }
+        },
+        {
+          who: 'system', spot: 'mattab',
+          say: '材質也在屬性編輯器。點選最下面的〔圓球〕圖示。',
+          task: { title: '打開材質分頁', items: [{ label: '點選材質分頁', event: 'proptab', where: { name: 'material2' } }] }
+        },
+        {
+          who: 'system', spot: 'matnew',
+          say: '這顆球還沒有材質。按 [New] 建立一個。',
+          task: { title: '建立材質', items: [{ label: '按 New', event: 'mat.new' }] }
+        },
+        { who: 'system', spot: 'matbody', say: '出現了一整排設定，全名是 Principled BSDF。不用全部學會，先認識四個最常用的就夠了。' },
+        {
+          who: 'system', spot: 'matbody',
+          say: '第一個是 Base Color（底色）。點一下顏色方塊，在色輪上選一個喜歡的顏色。',
+          task: { title: '換顏色', hint: '色輪越靠外側顏色越鮮豔，右邊的長條調整明暗。也可以在 Hex 輸入色碼，例如 ff5533。', items: [{ label: '改變 Base Color', state: 'colored' }] }
+        },
+        { who: 'protagonist', pose: 'normal', say: '終於不是灰色了！' },
+        {
+          who: 'system',
+          say: '接著是 Metallic（金屬）和 Roughness（粗糙度）。Metallic 拉到 0.9 以上，Roughness 降到 0.25 以下，做出〔亮面金屬〕。',
+          task: { title: '亮面金屬', hint: '在藍色長條上左右拖曳。Roughness 越低，反光越清楚。', items: [{ label: 'Metallic 0.9 以上', state: 'metal' }, { label: 'Roughness 0.25 以下', state: 'shiny' }] }
+        },
+        { who: 'system', say: 'Metallic 通常只用 0 或 1：不是金屬，就是金屬。Roughness 則可以自由調整，霧面塑膠約 0.5，橡膠約 0.9，玻璃珠約 0.1。' },
+        {
+          who: 'system',
+          say: '把它改成〔橡膠〕：Metallic 降回 0.1 以下，Roughness 拉到 0.8 以上。',
+          task: { title: '霧面橡膠', items: [{ label: 'Metallic 0.1 以下', state: 'nonMetal' }, { label: 'Roughness 0.8 以上', state: 'rough' }] }
+        },
+        {
+          who: 'system',
+          say: '最後是 Emission（自發光）。把 Strength 往上調，物體就會自己發亮，適合做螢幕、燈泡和霓虹燈。',
+          task: { title: '讓它發光', hint: 'Emission 在面板最下面。面板太長時可以往下捲動。', items: [{ label: 'Strength 大於 0.5', state: 'glow' }] }
+        },
+        { who: 'system', say: '四個設定，就能表現大部分的東西：〔底色〕、〔金屬〕、〔粗糙度〕、〔自發光〕。' },
+        { who: 'protagonist', style: 'monologue', pose: 'thinking', say: '那如果一個模型要有兩種顏色呢？' }
+      ]
+    },
+
+    /* ------------------------------------------------------------------ */
+    {
+      no: '10', title: '一個模型，兩種材質', sub: '材質欄位｜指定給面｜幫收納箱上色', allowMat: true,
+      steps: [
+        { setup: 'chest', shade: 'material', tab: 'material2', who: 'system', say: '這是單元 5 做過的收納箱。一個模型可以有好幾個材質，再指定哪些面用哪一個。' },
+        {
+          who: 'system', spot: 'matbody',
+          say: '先做箱子外側的材質：按 [New]，選一個底色。這個材質會套用到整個模型。',
+          task: { title: '第一個材質', items: [{ label: '按 New', event: 'mat.new' }, { label: '改變 Base Color', state: 'colored' }] }
+        },
+        {
+          who: 'system', spot: 'matslots',
+          say: '上方的清單是〔材質欄位〕。按 [＋] 新增一個欄位，再按 [New] 建立第二個材質。',
+          task: { title: '第二個材質', hint: '＋ 在清單右邊。新的欄位是空的，要再按一次 New。', items: [{ label: '按 ＋ 新增欄位', event: 'mat.slot' }, { label: '按 New', event: 'mat.new', needs: 0 }] }
+        },
+        {
+          who: 'system', spot: 'matbody',
+          say: '幫第二個材質選一個不一樣的顏色。現在看不出變化，因為還沒有任何面使用它。',
+          task: { title: '換一個顏色', items: [{ label: '兩個材質的顏色不同', state: 'twoColors' }] }
+        },
+        {
+          who: 'system',
+          say: '按 [Tab] 進入編輯模式，選取箱子〔裡面底部〕的面，再按材質面板的 [Assign]（指定）。',
+          task: { title: '指定給面', hint: '按 3 切到面模式，點選箱子裡面的底部；按住 Shift 可以多選內側的面。確認清單選的是第二個材質，再按 Assign。', items: [{ label: '進入 Edit Mode', state: 'editMode' }, { label: '把第二個材質指定給選取的面', state: 'twoMats' }] }
+        },
+        { who: 'protagonist', pose: 'normal', say: '裡面跟外面的顏色不一樣了！' },
+        { who: 'system', say: '順序要記住：選取面 → 點選材質 → 按 Assign。只選材質、沒按 Assign，面是不會改變的。' },
+        {
+          who: 'system',
+          say: '最後自由發揮。把箱子調成你想要的樣子，再按 [Tab] 回到物件模式看成品。',
+          task: { title: '完成你的收納箱', hint: '可以再指定其他面、調整 Metallic 或 Roughness，也可以加第三個材質。', items: [{ label: '回到 Object Mode', event: 'mode', where: { mode: 'object' } }] }
+        },
+        {
+          who: 'system', spot: 'shading',
+          say: '切換到第四顆〔算圖 Rendered〕，看看打光後的效果。',
+          task: { title: '看成品', items: [{ label: '切換到 Rendered', event: 'shading', where: { mode: 'rendered' } }] }
+        },
+        { who: 'system', say: '從一個灰色方塊，到有形狀、有圓角、有顏色的作品。建模、修改器、材質，你都走過一遍了。' },
+        { who: 'protagonist', pose: 'normal', say: '這次，真的像是我做出來的東西。' }
+      ]
     }
   ],
 
   /* 結束畫面 */
   finish: {
     title: '任務完成',
-    sub: '認識 Blender 工作區',
-    next: '五個單元全部完成！接下來可以在真正的 Blender 中練習同樣的操作。',
+    sub: 'Blender 基礎：建模・修改器・材質',
+    next: '全部單元都完成了！接下來可以在真正的 Blender 中練習同樣的操作。',
     retry: '重新練習',
     back: '返回主選單'
   },
@@ -520,6 +737,16 @@ window.MISSION_WORKSPACE = {
       side: [['Bookmarks', ['Models']], ['System', ['Home', 'Desktop', 'Documents', 'Downloads']], ['Volumes', ['Windows (C:)']]],
       files: ['Builder Project', 'Textures', 'References']
     },
+    tabLater: { wrench: '修改器會在第二章學到。', material2: '材質會在第三章學到。' },
+    tabLocked: '這個分頁在練習中沒有開放。',
+    modLocked: '「{name}」在這個練習中尚未開放。',
+    modMax: '練習中最多加 5 個修改器，先移除用不到的。',
+    applyInEdit: '套用修改器要在物件模式，請先按 Tab。',
+    applyHover: '把滑鼠移到要套用的修改器面板上，再按 Ctrl+A。',
+    slotMax: '練習中最多 6 個材質。',
+    slotInEdit: '請先按 Tab 回到物件模式，再移除材質欄位。',
+    needSlot: '還沒有材質，請先按 New 建立。',
+    needFace: '請先選取面（按 3 切到面模式再點選），再按 Assign。',
     addLocked: '這個步驟不需要新增或刪除模型。',
     shelfKeep: '後排的模型先留著，等一下還會用到。',
     addInEdit: '請先按 Tab 回到物件模式。',
@@ -556,6 +783,9 @@ window.MISSION_WORKSPACE = {
       spin: '旋轉複製', smooth: '平滑', edgeslide: '滑動邊', shrink: '收縮／膨脹', shear: '切變', rip: '撕開'
     },
     zh: {
+      Edit: '編輯', Generate: '生成', Deform: '變形', Normals: '法線', Physics: '物理', 'Geometry Nodes': '幾何節點',
+      Array: '陣列', 'Array (Legacy)': '舊版陣列', Bevel: '倒角', Boolean: '布林', Mirror: '鏡像', Solidify: '實體化', 'Subdivision Surface': '細分曲面',
+      Apply: '套用', 'Move to First': '移到最上面', 'Move to Last': '移到最下面', Relative: '相對', Line: '直線', Circle: '環形', Curve: '曲線',
       'Extrude Faces': '擠出', 'Inset Faces': '內嵌', 'Bevel Edges': '倒角', 'Loop Cut and Slide': '環切', 'View Camera': '攝影機視角',
       Mesh: '網格', Plane: '平面', Cube: '立方體', Circle: '圓形', 'UV Sphere': '球體', Cylinder: '圓柱', Cone: '圓錐', Torus: '圓環', Monkey: '猴頭',
       'Delete selected objects?': '刪除選取的物件？', Delete: '刪除', Cancel: '取消',

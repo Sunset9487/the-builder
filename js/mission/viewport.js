@@ -37,26 +37,28 @@
   }
 
   /** 計算網格的世界座標、投影、面方向（每格繪製與點選共用） */
-  function meshInfo(fb, o) {
+  /** base：true＝編輯用的原始網格，否則為套用修改器後的結果 */
+  function meshInfo(fb, o, base) {
     const cam = fb.cam;
-    const world = o.mesh.verts.map((v) => toWorld(o, v));
+    const mesh = base ? o.mesh : fb.evalMesh(o);
+    const world = mesh.verts.map((v) => toWorld(o, v));
     const proj = world.map((p) => cam.project(p));
-    const faces = o.mesh.faces.map((f, i) => {
+    const faces = mesh.faces.map((f, i) => {
       const w = f.map((k) => world[k]);
       const n = window.MeshOps.normalOf(w, w.map((_, k) => k));
       const center = V.avg(w);
       const toEye = cam.ortho ? V.mul(cam.f, -1) : V.sub(cam.pos, center);
       const facing = V.dot(n, toEye) > 0;
-      const front = facing || !!o.mesh.open;
+      const front = facing || !!mesh.open;
       const pts = f.map((k) => proj[k]);
       const ok = pts.every(Boolean);
       return {
-        i, idx: f, n: facing ? n : V.mul(n, o.mesh.open ? -1 : 1), front, ok,
+        i, idx: f, n: facing ? n : V.mul(n, mesh.open ? -1 : 1), front, ok,
         poly: ok ? pts.map((p) => [p.x, p.y]) : null,
         depth: ok ? pts.reduce((s, p) => s + p.z, 0) / pts.length : 0
       };
     });
-    return { world, proj, faces };
+    return { mesh, world, proj, faces };
   }
 
   /** 該邊是否可見（實體模式下至少屬於一個正面） */
@@ -119,19 +121,22 @@
         if (fb.shading === 'rendered') { r *= 1.05; g *= 1.0; b *= 0.92; }
         // 物件有材質時，只有材質預覽與算圖檢視看得到顏色
         if (o.color && (fb.shading === 'material' || fb.shading === 'rendered')) { r *= o.color[0]; g *= o.color[1]; b *= o.color[2]; }
+        const mat = fb.shading !== 'solid' && o.slots && o.slots[Math.min(o.slots.length - 1, (infos.get(o.id).mesh.fm || [])[f.i] || 0)];
+        if (mat) [r, g, b] = shadeMat(fb, mat, f);
         const a = fb.xray ? 0.32 : 1;
         ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${a})`;
         pathPoly(ctx, f.poly);
         ctx.fill();
         if (!fb.xray) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 0.6; ctx.stroke(); }
         // 編輯模式：選取中的面
-        if (fb.mode === 'edit' && o.id === fb.active && fb.faceOn(f.idx)) {
+        const cage = o.mods && o.mods.length; // 有修改器時，點線面改畫在原始網格上（見 drawMeshLines）
+        if (!cage && fb.mode === 'edit' && o.id === fb.active && fb.faceOn(f.idx)) {
           ctx.fillStyle = fb.selectMode === 'face' ? 'rgba(255,186,120,.5)' : 'rgba(255,160,0,.28)';
           pathPoly(ctx, f.poly);
           ctx.fill();
         }
         // 編輯模式：邊跟著面一起畫，比較近的面會自然蓋住後方的邊
-        if (fb.mode === 'edit' && o.id === fb.active && !fb.xray) {
+        if (!cage && fb.mode === 'edit' && o.id === fb.active && !fb.xray) {
           f.poly.forEach((a, k) => {
             const n = (k + 1) % f.poly.length;
             const on = fb.edgeOn(f.idx[k], f.idx[n]);
@@ -176,6 +181,27 @@
     }
     drawNavGizmo(fb, ctx, u);
     ctx.restore();
+  }
+
+  /** 材質的簡化打光：漫射＋反光＋環境反射＋自發光（每個面一種顏色） */
+  const LIGHT = V.norm([0.35, -0.6, 0.75]);
+  function shadeMat(fb, m, f) {
+    const base = window.FakeBlender.toRgb(m.color).map((x) => x / 255), glow = window.FakeBlender.toRgb(m.emit).map((x) => x / 255);
+    const n = f.n, eye = V.mul(fb.cam.f, -1), nl = Math.max(0, V.dot(n, LIGHT));
+    const h = V.norm(V.add(LIGHT, eye)), smooth = 1 - m.rough;
+    const spec = Math.pow(Math.max(0, V.dot(n, h)), 4 + 150 * smooth * smooth) * (0.12 + 1.1 * smooth * smooth);
+    // 環境反射：上亮下暗的攝影棚，側面有一道柔光；越光滑對比越強
+    const ref = V.sub(V.mul(n, 2 * V.dot(n, eye)), eye), w = 0.45 + 0.8 * m.rough;
+    let t = Math.max(0, Math.min(1, (ref[2] + w) / (2 * w)));
+    t = t * t * (3 - 2 * t);
+    const sky = 0.52 - 0.2 * smooth + t * (0.2 + 0.36 * smooth) + 0.35 * smooth * Math.exp(-(((ref[0] - 0.75) / 0.22) ** 2));
+    const dark = fb.shading === 'rendered' ? 0.75 : 1;
+    return base.map((c, i) => {
+      const diff = c * (0.34 + 0.66 * nl) * (1 - m.metal);
+      const refl = (0.04 + smooth * 0.08) * sky * (1 - m.metal) + c * sky * 1.15 * m.metal;
+      const s = spec * (1 - m.metal + c * m.metal);
+      return Math.min(255, 255 * ((diff + refl + s) * dark + glow[i] * m.power * 0.5));
+    });
   }
 
   function pathPoly(ctx, poly) {
@@ -231,10 +257,23 @@
     const p2 = (k) => info.proj[k] && [info.proj[k].x, info.proj[k].y];
 
     if (isEdit) {
+      const cage = !!(o.mods && o.mods.length);
+      let full = null;
+      if (cage) {
+        full = info; // 修改器的結果也會擋住後方的線
+        info = meshInfo(fb, o, true);
+        info.faces.forEach((f) => { // 選取中的面
+          if (!f.ok || (!f.front && !fb.xray) || !fb.faceOn(f.idx)) return;
+          ctx.fillStyle = 'rgba(255,186,120,.4)';
+          pathPoly(ctx, f.poly);
+          ctx.fill();
+        });
+      }
       // 未選取的邊在下、選取的邊在上
       const drawn = [];
-      const flat = !fb.xray && fb.shading !== 'wire'; // 實體檢視時，邊已經跟面一起畫好
+      const flat = !cage && !fb.xray && fb.shading !== 'wire'; // 實體檢視時，邊已經跟面一起畫好
       if (!flat) o.mesh.edges.forEach((e) => {
+        if (cage && (!edgeVisible(fb, info, e) || (!fb.xray && fb.shading !== 'wire' && occluded(fb, full, V.avg(e.v.map((k) => info.world[k])), [])))) return;
         const a = p2(e.v[0]), b = p2(e.v[1]);
         if (!a || !b) return;
         const on = fb.edgeOn(e.v[0], e.v[1]);
@@ -258,7 +297,7 @@
 
     const wireAll = fb.shading === 'wire' || fb.xray;
     const color = selected ? (active ? C.sel : C.selOther) : C.wire;
-    o.mesh.edges.forEach((e) => {
+    info.mesh.edges.forEach((e) => {
       const a = p2(e.v[0]), b = p2(e.v[1]);
       if (!a || !b) return;
       if (wireAll) { line(ctx, a, b, selected ? color : 'rgba(0,0,0,.75)', selected ? 1.6 : 1); return; }
@@ -405,7 +444,7 @@
   function drawLoopPreview(fb, ctx) {
     const lp = fb.loopPreview && fb.loopPreview();
     if (!lp) return;
-    const o = fb.activeObj(), info = meshInfo(fb, o), { edges, faces } = lp.ring;
+    const o = fb.activeObj(), info = meshInfo(fb, o, true), { edges, faces } = lp.ring;
     const at = (e, t) => { const a = info.world[e.a], b = info.world[e.b]; return V.add(V.mul(a, 1 - t), V.mul(b, t)); };
     faces.forEach((fi, i) => {
       if (!info.faces[fi].front && !fb.xray && fb.shading !== 'wire') return;
@@ -588,7 +627,7 @@
   function pickElement(fb, x, y, mode = fb.selectMode, reach = 0) {
     const o = fb.activeObj();
     if (!o || o.type !== 'mesh') return null;
-    const info = meshInfo(fb, o);
+    const info = meshInfo(fb, o, true);
     const thr = Math.max(10, fb.unit() * 1.0, reach);
     if (mode === 'vertex') {
       let best = null, bd = thr;
@@ -625,7 +664,7 @@
       return fb.objects.filter((o) => !o.hidden && inBox(fb.cam.project(o.loc))).map((o) => o.id);
     }
     const o = fb.activeObj();
-    const info = meshInfo(fb, o);
+    const info = meshInfo(fb, o, true);
     const verts = [];
     info.proj.forEach((p, k) => { if (inBox(p) && vertVisible(fb, info, o, k)) verts.push(k); });
     if (fb.selectMode === 'vertex') return verts;

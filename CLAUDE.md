@@ -26,7 +26,7 @@ js/engine/loader.js   AssetLoader：啟動時探測圖片是否存在
 js/engine/rain.js     RainFX：Canvas 雨景
 js/engine/view.js     StageView：只負責畫面（背景、角色、對話框、終端、選單、LOG…）
 js/engine/engine.js   VNEngine：流程（逐字、推進、AUTO、SKIP、LOG、存檔、可取消的等待）
-js/engine/records.js  UnitRecords：單元完成紀錄與解鎖（主選單「載入進度」與任務頁共用）；章節分組在 story.js 的 records.chapters
+js/engine/records.js  UnitRecords：單元完成紀錄與解鎖（主選單「載入進度」與任務頁共用）；章節分組在 mission_workspace.js 的 chapters
 js/main.js            啟動、按鈕（data-act）、鍵盤、滑鼠綁定
 assets/               圖片；reference/ 只是參考圖，程式不讀取
 tools/playtest.py     自動遊玩測試（選用，需要 Playwright）
@@ -38,6 +38,8 @@ js/mission/mini3d.js         迷你 3D 數學與軌道攝影機（Z 軸朝上，
 js/mission/viewport.js       3D 視窗繪製（Canvas 2D）與點選
 js/mission/meshops.js        擠出／內嵌／倒角／環切的網格運算（純計算，結果比對過 Blender 5.3）
 js/mission/meshtools.js      上述四個工具的操作流程（E、I、Ctrl+B、Ctrl+R、把手、面板）
+js/mission/modifiers.js      修改器運算：鏡像、陣列、倒角、細分、實體化（純計算，和 Blender 5.3 比對過）
+js/mission/panels.js         屬性編輯器分頁：修改器與材質面板、色輪、第二三章的練習場景（SCENES）
 js/mission/icons.js          介面用簡化圖示（非 Blender 原始圖示）
 js/mission/blender.js        FakeBlender：介面、狀態、G/R/S、Tab、1/2/3、Ctrl+Z、選單、存檔匯出（模擬）
 js/mission/guide.js          MissionGuide：對話框、標示框、任務清單；監聽 FakeBlender 事件判斷完成
@@ -96,6 +98,7 @@ js/mission/guide.js          MissionGuide：對話框、標示框、任務清單
 - [ ] **五張場景背景尚未提供**（`assets/backgrounds/` 下的 city_rain / city_arrival / apartment / terminal / blender_workspace .jpg），目前顯示佔位畫面。
 - [ ] 主選單「作品集」「設定」、系統選單「遊戲設定」為鎖定狀態（點擊顯示尚未開放）。
 - [x] 第一個任務「認識 Blender 工作區」單元 1–5 已做成網頁內的練習環境（單元 3 為基本模型；單元 1 含檢視模式，單元 2 含聚焦與 3D 游標；單元 5 為擠出、內嵌、環切、倒角）（`mission.html`）。
+- [x] 第二章「修改器」單元 6–8、第三章「材質」單元 9–10。Blender 5.3 的 Array 是新版（Shape／Count／Offset Method），舊版叫 Array (Legacy)。
 - [ ] 結束畫面的教學準備視窗仍寫「需要開啟 Blender」，單元 1–5 其實不需要，文字待調整。
 - [ ] Scene 05 的 Blender 啟動畫面與預設立方體是 CSS 示意；放入 `blender_workspace.jpg` 後會改用截圖。
 - 音樂與音效尚未加入。

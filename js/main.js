@@ -79,7 +79,7 @@
       const st = unitStatus(i), t = records.clearedAt(i);
       return { id: i, no: R.unitNo.replace('{no}', u.no), title: u.title, sub: u.sub, status: st, label: R.status[st], date: st === 'cleared' && t ? day(t) : '' };
     };
-    const chapters = R.chapters.map((c) => {
+    const chapters = R.chapters.concat(mission.chapters).map((c) => {
       if (!c.units) return { no: c.no, title: c.title, status: pro, label: R.status[pro], items: [prologue] };
       const items = mission.units.map(unit).slice(c.units[0], c.units[1] + 1);
       const n = items.filter((it) => it.status === 'cleared').length;

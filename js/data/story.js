@@ -52,13 +52,10 @@ window.PROLOGUE = {
   ],
 
   /* 載入進度：章節下拉選單（單元名稱取自 mission_workspace.js）
-     chapters 的 units 為該章包含的單元 [第一個, 最後一個]，從 0 起算；序章沒有 units */
+     序章之後的章節與單元，由 mission_workspace.js 的 chapters 自動加入 */
   records: {
     title: '載入進度',
-    chapters: [
-      { no: '序章', title: '重新構築你的世界' },
-      { no: '第一章', title: '認識 Blender 工作區', units: [0, 4] }
-    ],
+    chapters: [{ no: '序章', title: '重新構築你的世界' }],
     count: '已完成 {n}／{total}',
     prologue: { open: '開始觀看', playing: '繼續觀看', cleared: '重新觀看' },
     unitNo: '單元 {no}',

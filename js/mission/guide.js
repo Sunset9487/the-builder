@@ -16,7 +16,33 @@
   };
   const trunks = (fb) => prims(fb, 'cylinder').filter((o) => size(o).r <= 0.5);
 
+  /** 選取物件上，正在作用的某種修改器；材質欄位 */
+  const mod = (fb, t) => ((fb.activeObj() || {}).mods || []).find((m) => m.type === t && m.show);
+  const modAt = (fb, t) => ((fb.activeObj() || {}).mods || []).findIndex((m) => m.type === t && m.show);
+  const mat = (fb, fn) => { const m = fb.curMat(); return !!m && fn(m); };
+  const mats = (fb) => (fb.activeObj() || {}).slots || [];
+
   const STATES = {
+    /* 第二章：修改器 */
+    stairDir: (fb) => { const m = mod(fb, 'array'); return !!m && Math.abs(m.p.offset[0]) < 0.05 && [1, 2].every((i) => Math.abs(m.p.offset[i] - 1) < 0.11); },
+    count6: (fb) => { const m = mod(fb, 'array'); return !!m && m.p.count >= 6; },
+    thick: (fb) => { const m = mod(fb, 'solidify'); return !!m && m.p.thickness >= 0.149; },
+    level2: (fb) => { const m = mod(fb, 'subsurf'); return !!m && m.p.levels >= 2; },
+    seg3: (fb) => { const m = mod(fb, 'bevel'); return !!m && m.p.segments >= 3; },
+    bevelFirst: (fb) => modAt(fb, 'bevel') >= 0 && modAt(fb, 'bevel') < modAt(fb, 'subsurf'),
+    boxThick: (fb) => { const m = mod(fb, 'solidify'); return !!m && m.p.thickness >= 0.099; },
+    boxBevel: (fb) => modAt(fb, 'solidify') >= 0 && modAt(fb, 'bevel') > modAt(fb, 'solidify') && mod(fb, 'bevel').p.width > 0,
+    /* 第三章：材質 */
+    colored: (fb) => mat(fb, (m) => m.color !== '#e7e7e7'),
+    metal: (fb) => mat(fb, (m) => m.metal >= 0.9),
+    shiny: (fb) => mat(fb, (m) => m.rough <= 0.25),
+    nonMetal: (fb) => mat(fb, (m) => m.metal <= 0.1),
+    rough: (fb) => mat(fb, (m) => m.rough >= 0.8),
+    glow: (fb) => mat(fb, (m) => m.power > 0.5),
+    twoColors: (fb) => new Set(mats(fb).filter(Boolean).map((m) => m.color)).size >= 2,
+    /** 至少兩種顏色真的用在面上 */
+    twoMats: (fb) => { const o = fb.activeObj(); return !!o && !!o.mesh.fm && new Set(o.mesh.fm.map((i) => (mats(fb)[i] || {}).color)).size >= 2; },
+
     cubeGone: (fb) => !fb.obj('cube'),
     /** 後排至少有兩種模型 */
     shelf2: (fb) => fb.objects.filter((o) => o.shelf).length >= 2,
@@ -86,7 +112,7 @@
       const html = `
         <div class="mg-spot" hidden></div>
         <div class="mg-bar">
-          <span class="mg-bar-t">${esc(this.D.title)}</span>
+          <span class="mg-bar-t"></span>
           <span class="mg-units">${this.D.units.map((u, i) => `<button type="button" data-unit="${i}" title="${esc(u.title)}">${esc(u.no)}</button>`).join('')}</span>
           <button type="button" class="mg-back" data-act="back">${esc(U.back)}</button>
         </div>
@@ -186,11 +212,14 @@
       this.step = -1;
       this.rec.start(i);
       this.renderUnits();
-      const u = this.D.units[i];
+      const u = this.D.units[i], ch = this.chapterOf(i);
+      this.fb.allowMod = !!u.allowMod;
+      this.fb.allowMat = !!u.allowMat;
+      this.fb.propTab = 'object';
       this.fb.allowAdd = !!u.allowAdd;
       this.fb.allowModel = !!u.allowModel;
       const c = this.r.card;
-      c.querySelector('b').textContent = 'UNIT ' + u.no;
+      c.querySelector('b').textContent = `${ch.no}　UNIT ${u.no}`;
       c.querySelector('strong').textContent = u.title;
       c.querySelector('span').textContent = u.sub;
       c.querySelector('em').textContent = cleared === undefined ? '' : this.U.unitSaved.replace('{no}', this.D.units[cleared].no);
@@ -200,6 +229,7 @@
       // 先套用第一步的場景設定，字卡結束後才開始台詞
       const first = this.steps[0];
       if (first && first.setup) this.fb.reset(first.setup);
+      this.prepare(first);
       this.showTask(null);
       this.setSpot(null);
       this.r.text.innerHTML = '';
@@ -221,6 +251,7 @@
       this.taskState = s.task ? s.task.items.map(() => ({ done: false, acc: 0 })) : [];
       this.taskDone = true;
       if (s.setup && !setupDone) this.fb.reset(s.setup);
+      this.prepare(s);
       if (s.action === 'deselect') this.fb.selectAll(false);
       if (s.action === 'farView') this.fb.farView();
       if (s.action === 'paint') { const o = this.fb.obj('cube'); if (o) o.color = this.D.paintColor; this.fb.refresh(); }
@@ -239,6 +270,14 @@
         this.showTask(null);
       }
     }
+
+    /** 這一步需要先打開的分頁與檢視模式 */
+    prepare(s) {
+      if (s.tab) this.fb.propTab = s.tab;
+      if (s.shade) this.fb.shading = s.shade;
+      if (s.tab || s.shade) this.fb.refresh();
+    }
+    chapterOf(i) { return this.D.chapters.find((c) => i >= c.units[0] && i <= c.units[1]); }
 
     advance() {
       if (this.cardOn || this.step < 0) return;
@@ -262,10 +301,17 @@
     }
 
     /** 上次玩到的單元（全部完成後從頭開始） */
-    loadUnit() { return this.rec.count() >= this.D.units.length ? 0 : this.rec.read().unit; }
+    loadUnit() {
+      if (this.rec.count() >= this.D.units.length) return 0;
+      const i = this.rec.read().unit;
+      return this.rec.isCleared(i) && i + 1 < this.D.units.length && !this.rec.isCleared(i + 1) ? i + 1 : i; // 新增章節後，從下一個單元接著玩
+    }
     /** 上方單元按鈕：目前、已完成、未解鎖 */
     renderUnits() {
+      const ch = this.chapterOf(this.unit);
+      this.stage.querySelector('.mg-bar-t').textContent = `${ch.no}：${ch.title}`;
       this.r.units.querySelectorAll('button').forEach((b, k) => {
+        b.hidden = k < ch.units[0] || k > ch.units[1]; // 只列出這一章的單元
         b.classList.toggle('is-on', k === this.unit);
         b.classList.toggle('is-cleared', this.rec.isCleared(k));
         b.classList.toggle('is-locked', k !== this.unit && !this.rec.isUnlocked(k));
@@ -368,7 +414,7 @@
       }
       if (changed && name === 'view.align') this.setSpot(null); // 切換視角後取消壓暗，看得清楚模型
       // 開始操作後取消壓暗，看得清楚模型的變化
-      if (['op.change', 'op.start', 'selectmode', 'tool'].includes(name)) this.setSpot(null);
+      if (['op.change', 'op.start', 'selectmode', 'tool'].includes(name) || /^(mod|mat)\./.test(name)) this.setSpot(null);
       this.evalStates(changed);
     }
 

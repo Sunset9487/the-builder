@@ -732,7 +732,7 @@
               <div class="fb-tree"></div>
             </section>
             <section class="fb-props">
-              <div class="fb-proptabs">${['tool', 'render', 'camera', 'scene', 'world', 'collection', 'object', 'wrench', 'mesh', 'material2'].map((n) => `<span class="${n === 'object' ? 'is-on' : ''}">${I(n)}</span>`).join('')}</div>
+              <div class="fb-proptabs">${['tool', 'render', 'camera', 'scene', 'world', 'collection', 'object', 'wrench', 'mesh', 'material2'].map((n) => `<button type="button" data-ptab="${n}">${I(n)}</button>`).join('')}</div>
               <div class="fb-propbody"></div>
             </section>
           </aside>
